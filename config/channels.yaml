@@ -1,0 +1,26 @@
+# List the Telegram channels/groups you want monitored for job links.
+# `identifier` can be a public username (e.g. "@some_jobs_channel"),
+# an invite link, or a numeric chat ID (for private groups you've joined).
+#
+# `type` is just a label for your own bookkeeping (channel vs group) and
+# does not affect ingestion behavior — telethon handles both the same way.
+
+channels:
+  - name: "Jobs Channel 1"
+    identifier: "@example_jobs_channel_1"
+    type: "channel"
+
+  - name: "Jobs Channel 2"
+    identifier: "@example_jobs_channel_2"
+    type: "channel"
+
+  - name: "Jobs Group 3"
+    identifier: "@example_jobs_group_3"
+    type: "group"
+
+  - name: "WhatsApp Bridge Channel"
+    identifier: "@my_whatsapp_forward_channel"
+    type: "channel"
+    # This is the Telegram channel you forward relevant WhatsApp
+    # messages into yourself (see PROJECT_OVERVIEW.md, Section 3,
+    # WhatsApp ingestion note). Same ingestion pipeline picks it up.
