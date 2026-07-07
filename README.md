@@ -1,4 +1,4 @@
-# Job Application Pipeline — Phase 1 (Link Collection)
+# Seekex — Phase 1 (Link Collection)
 
 Backend-heavy service that pulls job links from Telegram channels/groups
 (and a ToS-safe WhatsApp export path) into a SQLite database and a
