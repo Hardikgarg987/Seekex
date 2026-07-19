@@ -1,0 +1,36 @@
+What's complete so far (Phase 1 — Link Collection)
+Design docs:
+
+PROJECT_OVERVIEW.md — full two-stage architecture, human-checkpoint design, tech stack
+PHASE1_IMPLEMENTATION_PLAN.md — detailed build plan for link collection
+
+Working, tested code:
+ComponentFileStatusDB schema (job_links, ingestion_cursor)db/schema.sql, db/init_db.py✅ TestedURL extraction + ATS classification (Workday/Oracle/Greenhouse/Google Forms)ingestion/url_extractor.py✅ Tested — all 4 ATS types classify correctlyDedup + cursor trackingingestion/dedup.py✅ Tested — confirmed 0 duplicate inserts on re-runTelegram ingestion (batch + live listener)ingestion/telegram_client.py⚠️ Built, not yet run — needs your real API credentials + channel listWhatsApp export parser (ToS-safe, no account automation)ingestion/whatsapp_export_parser.py✅ Tested end-to-end with sample chat exportExcel sync (DB → job_links.xlsx)export/excel_sync.py✅ Tested — verified via pandas read-backScheduler loopscheduler/run_polling.pyBuilt, depends on Telegram client above
+Your remaining step to make Phase 1 fully live: get your Telegram API credentials, fill in .env and config/channels.yaml with real channels, run the first ingestion. I'll debug against real output once you do.
+
+Plan for Phase 2 — Intelligent Form Filling
+This is the harder half. I'd build it in this order, each stage independently testable before moving to the next:
+1. Answer pool + database schema
+New tables: answer_pool (question-pattern → answer, keyed for fuzzy matching), accounts (Workday login credentials per employer, random password per account), otp_queue (the sheet you drop OTPs into), applications (tracks each job link's fill/review/submit state — this is what feeds the review queue).
+2. ATS detector
+Given a URL from Stage 1 with detected_ats='unknown' or to confirm a guess, load the page (Playwright) and fingerprint the DOM — form structure, field names, known selectors per platform — to confirm Workday vs Oracle vs Greenhouse vs Google Form.
+3. Field-mapper engine (one module per ATS)
+Each ATS gets its own filler class since their form structures differ completely:
+
+Google Forms — simplest, single-page, direct field mapping. Good first target to prove the pipeline end-to-end.
+Greenhouse — usually single-page too, no login required.
+Oracle (Taleo/Fusion) — multi-step wizard, more complex navigation.
+Workday — most complex: account creation → OTP checkpoint → login → multi-step application.
+
+Each filler matches form questions against the answer_pool (exact match first, fuzzy/similarity match as fallback) and fills what it can confidently map. Anything it can't confidently map gets flagged, not guessed.
+4. Human checkpoints (as agreed)
+
+Workday account creation: agent fills the form, generates + stores password, you click "Create Account."
+OTP: you read it from email, drop it in a sheet, agent polls and pastes it.
+CAPTCHA: agent pauses and flags it for you.
+Final submit: no batch/mass-submit. Every filled application lands in a review queue; you review and submit individually, one at a time.
+
+5. Review queue (thin backend-driven UI)
+A minimal FastAPI service backed by the applications table — lists filled applications with their mapped answers, lets you approve/edit/submit one at a time. Kept deliberately unfancy per your backend-heavy requirement — functional, not designed.
+6. Orchestration
+A worker that pulls status='new' rows from Stage 1's job_links, routes each to the right filler based on detected_ats, and updates status as it moves through queued → filled → needs_review → submitted/failed.

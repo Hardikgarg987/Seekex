@@ -1,0 +1,35 @@
+[project]
+name = "seekex"
+version = "0.2.0"
+description = "Job application pipeline — link collection + intelligent form filling"
+requires-python = ">=3.11"
+dependencies = [
+    # Phase 1
+    "telethon>=1.36.0",
+    "openpyxl>=3.1.2",
+    "pandas>=2.2.0",
+    "PyYAML>=6.0.1",
+    "APScheduler>=3.10.4",
+    "python-dotenv>=1.0.1",
+    # Phase 2
+    "playwright>=1.45.0",
+    "fastapi>=0.111.0",
+    "uvicorn>=0.30.0",
+    "google-api-python-client>=2.130.0",
+    "google-auth-oauthlib>=1.2.0",
+    "rapidfuzz>=3.9.0",
+    "jinja2>=3.1.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-asyncio>=0.23.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["db*", "ingestion*", "export*", "scheduler*", "otp*", "ats*", "fillers*", "worker*", "review*"]

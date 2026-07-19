@@ -1,0 +1,32 @@
+# Virtual Environments
+venv/
+env/
+.env
+
+# Credentials & Personal Data
+.env
+config/gmail_credentials.json
+config/gmail_token.json
+config/resume.pdf
+job_pipeline_session.session
+job_pipeline_session.session-journal
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Databases
+db/*.db
+db/*.sqlite
+db/*.sqlite3
+
+# Exports and Generated Files
+export/*.xlsx
+export/*.csv
+screenshots/
+
+# OS specific files
+.DS_Store
+Thumbs.db

@@ -1,86 +1,145 @@
-# Seekex — Phase 1 (Link Collection)
+# Seekex — Automated Job Application Pipeline
 
-Backend-heavy service that pulls job links from Telegram channels/groups
-(and a ToS-safe WhatsApp export path) into a SQLite database and a
-human-readable Excel sheet. See `PROJECT_OVERVIEW.md` and
-`PHASE1_IMPLEMENTATION_PLAN.md` for the full design.
+Seekex is an end-to-end automation tool that finds job links shared in Telegram or WhatsApp, extracts them, automatically fills out the applications (Workday, Greenhouse, Oracle, Google Forms), and presents them in a clean dashboard for your final review and submission.
 
-## Setup
+This is a comprehensive guide to setting up Seekex from scratch on a Windows machine.
 
-```bash
-python3 -m venv venv && source venv/bin/activate
-pip install -r requirements.txt
+---
 
-cp .env.example .env
-# Edit .env:
-#   - Get TELEGRAM_API_ID / TELEGRAM_API_HASH from https://my.telegram.org
-```
+## 🛠️ Step 1: Prerequisites
 
-Edit `config/channels.yaml` with the actual Telegram channel/group
-usernames or IDs you want monitored (see comments in the file — includes
-a slot for a "WhatsApp bridge" channel you forward messages into).
+Before starting, ensure you have:
+- **Python 3.11+** installed (and added to your PATH)
+- A **Telegram Account** (to scrape job links)
+- A **Google Cloud Account** (for Gmail OTP fetching)
+- Your **Resume** in PDF format
 
-## Initialize the database
+---
 
-```bash
-python3 db/init_db.py
-```
+## 📦 Step 2: Environment Setup
 
-## Run ingestion
-
-**One-shot batch pull** (good for a first run or cron-triggered use):
-```bash
-python3 ingestion/telegram_client.py
-python3 export/excel_sync.py
-```
-First run will prompt for your phone number + login code interactively
-(one-time Telegram auth); after that, a session file is cached and reused.
-
-**Live listener** (keeps running, ingests new messages as they arrive):
-```bash
-python3 ingestion/telegram_client.py --listen
-```
-
-**Scheduled loop** (runs immediately, then every `POLL_INTERVAL_MINUTES`,
-ingesting + re-exporting to Excel each cycle):
-```bash
-python3 scheduler/run_polling.py
-```
-
-## WhatsApp links (manual export path — no account automation)
-
-1. In WhatsApp: open the group → ⋮ → More → Export Chat → Without Media.
-2. Run:
-   ```bash
-   python3 ingestion/whatsapp_export_parser.py path/to/_chat.txt "Group Display Name"
-   python3 export/excel_sync.py
+1. **Clone or download the project** and open a terminal (PowerShell) in the project directory:
+   ```powershell
+   cd path\to\seekex
    ```
 
-## Output
+2. **Create and activate a virtual environment:**
+   ```powershell
+   python -m venv venv
+   .\venv\Scripts\Activate.ps1
+   ```
+   *(Note: You must run `.\venv\Scripts\Activate.ps1` every time you open a new terminal to work on this project. You should see `(venv)` at the start of your prompt.)*
 
-`export/job_links.xlsx` — synced from the database on every export run.
-Columns: Source, Group, Posted At, Job URL, Domain, Detected ATS, Status,
-Raw Message.
+3. **Install the project and its dependencies:**
+   ```powershell
+   python -m pip install --upgrade pip
+   pip install -e .
+   ```
 
-`Status` starts as `new` for every row and is the field Phase 2 will
-update as links move through the review/apply pipeline. Editing the
-sheet by hand doesn't affect pipeline state — the database is the source
-of truth and the sheet is a read-mostly mirror.
+4. **Install Playwright browsers** (required for the form-filling bot):
+   ```powershell
+   playwright install chromium
+   ```
 
-## Verified in this build
+---
 
-- URL extraction + ATS classification tested against sample Workday,
-  Oracle, Greenhouse, and Google Forms links — all classified correctly.
-- WhatsApp export parser tested against a sample multi-line chat export —
-  correctly parsed single-line and message-then-URL-on-next-line formats.
-- Dedup confirmed: re-ingesting the same source produces 0 new rows.
-- Excel export confirmed: correct columns, formatting, and data round-trip
-  verified via pandas read-back.
+## 🔑 Step 3: Credentials & Configuration (.env)
 
-## Not yet run against real data
+1. **Create the environment file:**
+   Copy the provided `.env.example` file and name it `.env`:
+   ```powershell
+   cp .env.example .env
+   ```
 
-Telegram ingestion (`telegram_client.py`, `run_polling.py`) requires your
-own `TELEGRAM_API_ID`/`TELEGRAM_API_HASH` and real channel identifiers, so
-it hasn't been exercised end-to-end in this environment — the URL
-extraction/classification/dedup/export logic it depends on has been,
-via the WhatsApp path which shares the same core modules.
+2. **Get your Telegram API Credentials:**
+   - Go to [https://my.telegram.org](https://my.telegram.org) and log in.
+   - Go to **API development tools** and create a new application.
+   - Copy the **`App api_id`** and **`App api_hash`**.
+   - Open your `.env` file and paste them into `TELEGRAM_API_ID` and `TELEGRAM_API_HASH`.
+
+---
+
+## 📝 Step 4: Configure Your Data
+
+1. **Telegram Channels to Scrape:**
+   Open `config/channels.yaml` and add the usernames or IDs of the Telegram channels/groups you want the bot to monitor for job links.
+
+2. **Your Application Answers:**
+   Open `config/answer_pool_seed.yaml`. Replace all the `"temp"` values with your real information (Name, Email, Phone, Education, Work Experience, etc.). The bot uses these answers to fill out the forms.
+
+3. **Your Resume:**
+   Place your resume PDF in the `config/` folder and name it exactly `resume.pdf` (`config/resume.pdf`).
+
+4. **Seed the Database:**
+   Once your answers are filled out in the YAML file, load them into the database by running:
+   ```powershell
+   python -m db.seed_answer_pool
+   ```
+
+---
+
+## 📧 Step 5: Gmail OTP Setup (For Workday)
+
+Workday and some other ATS systems require an OTP (One-Time Password) sent to your email when creating an account. Seekex uses the Gmail API to read these codes automatically.
+
+1. Follow the detailed steps in [GMAIL_SETUP.md](GMAIL_SETUP.md) to create a Google Cloud project, enable the Gmail API, and download your OAuth credentials.
+2. Save the downloaded credentials as `config/gmail_credentials.json`.
+3. Run the one-time authorization script:
+   ```powershell
+   python -m otp.gmail_setup
+   ```
+   This will open your browser. Log into your Gmail account and grant read-only access. It will save a token for future use.
+
+*(If you skip this step or the bot fails to find the OTP, it will pause and ask you to type the OTP manually in the terminal).*
+
+---
+
+## 🚀 Step 6: Running Seekex
+
+Seekex is broken down into modular commands. **Remember to always activate your virtual environment (`.\venv\Scripts\Activate.ps1`) before running these!**
+
+### 1. Ingestion (Phase 1)
+To scrape new job links from Telegram and save them to the database:
+```powershell
+python -m scheduler.run_polling --ingestion
+```
+*(On the very first run, it will ask you to enter your phone number and a Telegram login code in the terminal to authenticate).*
+
+### 2. Form Filling (Phase 2)
+To launch the bot that automatically opens the job links and fills out the applications:
+```powershell
+python -m worker.orchestrator
+```
+*(This will open a visible Chromium browser so you can watch it work. It will process all links with a `new` status).*
+
+### 3. Review & Approve
+Once forms are filled, they are paused for your human review. Launch the Review UI:
+```powershell
+python -m review.app
+```
+- Open [http://127.0.0.1:8000](http://127.0.0.1:8000) in your browser.
+- You will see screenshots of the filled forms and any unmapped fields.
+- Review them and click **Approve** (or edit/skip them).
+
+### 4. Final Submission
+To finally submit all the applications you just approved:
+```powershell
+python -m worker.orchestrator --submit
+```
+
+### 🔁 Running Everything Automatically
+If you want to run the ingestion and form filler on a continuous loop/schedule:
+```powershell
+python -m scheduler.run_polling
+```
+*(You can configure the intervals in your `.env` file).*
+
+---
+
+## 📁 Output & Spreadsheets
+
+Seekex automatically maintains human-readable Excel spreadsheets of everything it does in the `export/` folder:
+- `export/job_links.xlsx`: A mirror of all the scraped job URLs.
+- `export/applications.xlsx`: A mirror of all filled/submitted applications. 
+
+*(Note: Editing these Excel files by hand will not affect the bot. The internal SQLite database `db/job_pipeline.db` is the single source of truth).*

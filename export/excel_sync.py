@@ -5,11 +5,11 @@ each time it runs (safe/simple for Phase 1 volumes). Phase 2 will read
 `status` from this same DB, not from manual sheet edits, so editing the
 sheet by hand does not affect pipeline state -- it's an output mirror.
 """
+import logging
 import os
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+logger = logging.getLogger(__name__)
 
 from dotenv import load_dotenv
 from openpyxl import Workbook
@@ -88,5 +88,6 @@ def export_to_excel(db_path: str = DB_PATH, output_path: str = EXCEL_OUTPUT_PATH
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     count = export_to_excel()
-    print(f"Exported {count} row(s) to {EXCEL_OUTPUT_PATH}")
+    logger.info("Exported %d row(s) to %s", count, EXCEL_OUTPUT_PATH)

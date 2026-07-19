@@ -1,0 +1,174 @@
+# =============================================================================
+# Answer Pool — Your standard job application answers
+# =============================================================================
+# Fill in your real values below. Run `python -m db.seed_answer_pool` to load
+# them into the database. The fillers will match form questions against these
+# entries using exact match → alias match → fuzzy match.
+#
+# Each entry:
+#   question     — the canonical question text (used as the primary match key)
+#   aliases      — alternative phrasings that should map to the same answer
+#   answer       — your answer text
+#   answer_type  — 'text' (default), 'select', 'radio', 'checkbox', 'file', 'date'
+#   file_path    — only for answer_type: file (e.g. resume upload)
+# =============================================================================
+
+personal:
+  - question: "First Name"
+    aliases: ["Given Name", "first name", "Your First Name"]
+    answer: "temp"  # ← fill in
+
+  - question: "Last Name"
+    aliases: ["Family Name", "Surname", "last name", "Your Last Name"]
+    answer: "temp"
+
+  - question: "Full Name"
+    aliases: ["Name", "Your Name", "Candidate Name"]
+    answer: "temp"
+
+  - question: "Email"
+    aliases: ["Email Address", "email id", "e-mail", "Your Email", "Email ID"]
+    answer: "temp"
+
+  - question: "Phone"
+    aliases: ["Phone Number", "Mobile", "Contact Number", "mobile number",
+              "Mobile Number", "Phone No", "Contact No"]
+    answer: "temp"
+
+  - question: "City"
+    aliases: ["Current City", "Location", "current location", "Your City",
+              "Current Location", "Place"]
+    answer: "temp"
+
+  - question: "State"
+    aliases: ["Current State", "State/Province"]
+    answer: "temp"
+
+  - question: "Country"
+    aliases: ["Current Country"]
+    answer: "India"
+
+  - question: "Pincode"
+    aliases: ["Zip Code", "ZIP", "Postal Code", "Pin Code"]
+    answer: "temp"
+
+  - question: "Address"
+    aliases: ["Street Address", "Current Address", "Residential Address",
+              "Address Line 1"]
+    answer: "temp"
+
+  - question: "Date of Birth"
+    aliases: ["DOB", "Birth Date"]
+    answer: "temp"
+    answer_type: "date"
+
+  - question: "Gender"
+    aliases: ["Select Gender"]
+    answer: "Prefer not to say"
+    answer_type: "select"
+
+  - question: "LinkedIn Profile"
+    aliases: ["LinkedIn URL", "LinkedIn", "LinkedIn Link"]
+    answer: "temp"
+
+  - question: "Portfolio"
+    aliases: ["Portfolio URL", "Website", "Personal Website", "GitHub"]
+    answer: "temp"
+
+education:
+  - question: "Highest Degree"
+    aliases: ["Degree", "Qualification", "Education Level",
+              "Highest Qualification", "Highest Education"]
+    answer: "temp"
+    answer_type: "select"
+
+  - question: "University"
+    aliases: ["College", "Institution", "School Name", "College Name",
+              "University Name", "Institute"]
+    answer: "temp"
+
+  - question: "Field of Study"
+    aliases: ["Major", "Branch", "Specialization", "Stream", "Course"]
+    answer: "temp"
+
+  - question: "Graduation Year"
+    aliases: ["Year of Passing", "Year of Graduation", "Passing Year",
+              "Expected Graduation"]
+    answer: "temp"
+
+  - question: "CGPA"
+    aliases: ["GPA", "Percentage", "Score", "Marks", "Aggregate"]
+    answer: "temp"
+
+work:
+  - question: "Total Years of Experience"
+    aliases: ["Years of Experience", "Work Experience", "experience",
+              "Professional Experience", "Total Experience"]
+    answer: "temp"
+
+  - question: "Current Company"
+    aliases: ["Present Employer", "Current Employer", "Current Organisation",
+              "Current Organization"]
+    answer: "temp"
+
+  - question: "Current Designation"
+    aliases: ["Job Title", "Current Role", "Current Position", "Designation"]
+    answer: "temp"
+
+  - question: "Notice Period"
+    aliases: ["Availability", "When can you join", "Earliest Joining Date",
+              "How soon can you join", "Joining Date", "Available From"]
+    answer: "temp"
+
+  - question: "Skills"
+    aliases: ["Key Skills", "Technical Skills", "Relevant Skills"]
+    answer: "temp"
+
+preferences:
+  - question: "Expected Salary"
+    aliases: ["Salary Expectation", "Expected CTC", "CTC Expected",
+              "Expected Annual CTC", "Desired Salary"]
+    answer: "temp"
+
+  - question: "Current Salary"
+    aliases: ["Current CTC", "Present CTC", "Current Annual CTC"]
+    answer: "temp"
+
+  - question: "Willing to Relocate"
+    aliases: ["Open to Relocation", "relocation", "Are you willing to relocate"]
+    answer: "Yes"
+    answer_type: "radio"
+
+  - question: "Work Authorization"
+    aliases: ["Are you authorized to work in India",
+              "Do you require work authorization", "Visa Status"]
+    answer: "Yes, I am authorized to work in India"
+
+  - question: "Preferred Work Mode"
+    aliases: ["Work from Home", "WFH", "Remote/Hybrid/Office",
+              "Preferred mode of work"]
+    answer: "Open to all"
+    answer_type: "select"
+
+resume:
+  - question: "Resume"
+    aliases: ["CV", "Upload Resume", "Attach Resume", "Upload CV",
+              "Resume/CV", "Upload your resume"]
+    answer_type: "file"
+    file_path: "config/resume.pdf"
+
+cover_letter:
+  - question: "Cover Letter"
+    aliases: ["Cover Letter Text", "Why do you want this role",
+              "Why should we hire you", "Tell us about yourself"]
+    answer: |
+      Dear Hiring Manager,
+
+      I am writing to express my strong interest in this position. With my
+      background and skills, I am confident I can contribute meaningfully
+      to your team.
+
+      I look forward to the opportunity to discuss how my experience aligns
+      with your needs.
+
+      Best regards

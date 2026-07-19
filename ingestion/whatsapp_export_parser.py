@@ -11,18 +11,19 @@ Usage:
     python ingestion/whatsapp_export_parser.py path/to/_chat.txt "Group Display Name"
 """
 import argparse
+import logging
 import os
 import re
-import sys
-from pathlib import Path
 from datetime import datetime
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from pathlib import Path
 
 from dotenv import load_dotenv
+
 from db.init_db import get_connection, init_db
 from ingestion.url_extractor import extract_and_classify
 from ingestion.dedup import insert_job_link
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 DB_PATH = os.getenv("DB_PATH", "db/job_pipeline.db")
@@ -86,5 +87,6 @@ if __name__ == "__main__":
     parser.add_argument("group_name", help="Display name to store as source_name")
     args = parser.parse_args()
 
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     count = ingest_whatsapp_export(args.chat_file, args.group_name)
-    print(f"Ingested {count} new job link(s) from WhatsApp export '{args.group_name}'.")
+    logger.info("Ingested %d new job link(s) from WhatsApp export '%s'.", count, args.group_name)

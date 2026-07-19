@@ -1,0 +1,558 @@
+/* ====================================================================
+   Seekex Review Queue — Dark Theme Stylesheet
+   Functional, not fancy — backend-heavy project, minimal UI.
+   ==================================================================== */
+
+:root {
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-tertiary: #21262d;
+    --bg-hover: #30363d;
+    --border: #30363d;
+    --text-primary: #e6edf3;
+    --text-secondary: #8b949e;
+    --text-muted: #6e7681;
+    --accent: #58a6ff;
+    --accent-hover: #79c0ff;
+    --green: #3fb950;
+    --green-bg: #0d2818;
+    --red: #f85149;
+    --red-bg: #2d1214;
+    --yellow: #d29922;
+    --yellow-bg: #2d2204;
+    --orange: #db6d28;
+    --purple: #bc8cff;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    --font-mono: "SF Mono", "Fira Code", "Fira Mono", monospace;
+    --radius: 6px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font);
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+    min-height: 100vh;
+}
+
+a {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--accent-hover);
+    text-decoration: underline;
+}
+
+/* ── Navbar ──────────────────────────────────────────────────────── */
+
+.navbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 24px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.logo {
+    font-size: 22px;
+}
+
+.nav-links {
+    display: flex;
+    gap: 16px;
+}
+
+.nav-link {
+    color: var(--text-secondary);
+    font-size: 14px;
+    padding: 4px 8px;
+    border-radius: var(--radius);
+    transition: all 0.2s;
+}
+
+.nav-link:hover {
+    color: var(--text-primary);
+    background: var(--bg-hover);
+    text-decoration: none;
+}
+
+/* ── Container ───────────────────────────────────────────────────── */
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+/* ── Dashboard ───────────────────────────────────────────────────── */
+
+.dashboard-header {
+    margin-bottom: 20px;
+}
+
+.dashboard-header h1 {
+    font-size: 24px;
+    font-weight: 600;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* ── Filter bar ──────────────────────────────────────────────────── */
+
+.filter-bar {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    transition: all 0.2s;
+    text-decoration: none;
+}
+
+.filter-btn:hover {
+    color: var(--text-primary);
+    border-color: var(--text-secondary);
+    text-decoration: none;
+}
+
+.filter-btn.active {
+    color: var(--text-primary);
+    background: var(--bg-tertiary);
+    border-color: var(--accent);
+}
+
+.badge {
+    background: var(--bg-tertiary);
+    padding: 1px 7px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+/* ── Table ────────────────────────────────────────────────────────── */
+
+.table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+thead {
+    background: var(--bg-secondary);
+}
+
+th {
+    text-align: left;
+    padding: 10px 14px;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+}
+
+td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+tr:hover {
+    background: var(--bg-secondary);
+}
+
+.num {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 13px;
+}
+
+.warn {
+    color: var(--yellow);
+    font-weight: 600;
+}
+
+.date {
+    color: var(--text-secondary);
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.job-link {
+    font-weight: 500;
+}
+
+/* ── Status labels ───────────────────────────────────────────────── */
+
+.status {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.status-needs_review { background: var(--yellow-bg); color: var(--yellow); }
+.status-approved { background: var(--green-bg); color: var(--green); }
+.status-submitted { background: var(--green-bg); color: var(--green); }
+.status-filling { background: #0d2442; color: var(--accent); }
+.status-filled { background: #0d2442; color: var(--accent); }
+.status-queued { background: var(--bg-tertiary); color: var(--text-secondary); }
+.status-failed { background: var(--red-bg); color: var(--red); }
+.status-skipped { background: var(--bg-tertiary); color: var(--text-muted); }
+
+/* ── Tags (ATS type) ─────────────────────────────────────────────── */
+
+.tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tag-workday { background: #1a3a5c; color: #6db3f2; }
+.tag-greenhouse { background: #1a3c2a; color: #6dca88; }
+.tag-oracle { background: #3c2a1a; color: #ca886d; }
+.tag-google_form { background: #2a1a3c; color: #886dca; }
+.tag-unknown { background: var(--bg-tertiary); color: var(--text-muted); }
+
+/* ── Buttons ─────────────────────────────────────────────────────── */
+
+.btn {
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font);
+}
+
+.btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--text-secondary);
+}
+
+.btn-approve {
+    background: var(--green-bg);
+    color: var(--green);
+    border-color: #1a4d27;
+}
+
+.btn-approve:hover {
+    background: #143d20;
+}
+
+.btn-skip {
+    background: var(--red-bg);
+    color: var(--red);
+    border-color: #4d1a1e;
+}
+
+.btn-skip:hover {
+    background: #3d1418;
+}
+
+.btn-lg {
+    padding: 10px 24px;
+    font-size: 15px;
+}
+
+.btn-sm {
+    padding: 3px 8px;
+    font-size: 12px;
+}
+
+.actions {
+    white-space: nowrap;
+}
+
+.status-label {
+    color: var(--text-muted);
+    font-size: 12px;
+    font-style: italic;
+}
+
+/* ── Detail page ─────────────────────────────────────────────────── */
+
+.detail-header {
+    margin-bottom: 24px;
+}
+
+.back-link {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.detail-header h1 {
+    font-size: 24px;
+    margin: 8px 0;
+}
+
+.detail-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.meta-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+}
+
+.meta-card h3 {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.meta-table td {
+    padding: 4px 12px 4px 0;
+    border: none;
+    font-size: 14px;
+}
+
+.meta-table td:first-child {
+    color: var(--text-secondary);
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+/* ── Sections ────────────────────────────────────────────────────── */
+
+.section {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.section h2 {
+    font-size: 16px;
+    margin-bottom: 12px;
+}
+
+.section-note {
+    color: var(--yellow);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+/* ── Fields table ────────────────────────────────────────────────── */
+
+.fields-table {
+    width: 100%;
+}
+
+.field-name {
+    font-weight: 500;
+    width: 30%;
+}
+
+.field-value {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.inline-edit {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+}
+
+.edit-input {
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--text-primary);
+    padding: 4px 8px;
+    font-size: 13px;
+    font-family: var(--font-mono);
+    width: 200px;
+}
+
+/* ── Unmapped fields ─────────────────────────────────────────────── */
+
+.unmapped-list {
+    list-style: none;
+}
+
+.unmapped-list li {
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+    color: var(--yellow);
+    font-size: 14px;
+}
+
+.unmapped-list li::before {
+    content: "⚠ ";
+}
+
+/* ── Error & notes ───────────────────────────────────────────────── */
+
+.error-section {
+    border-color: #4d1a1e;
+}
+
+.error-log {
+    background: var(--bg-primary);
+    padding: 12px;
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--red);
+    overflow-x: auto;
+    white-space: pre-wrap;
+}
+
+.notes-input {
+    width: 100%;
+    min-height: 80px;
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    color: var(--text-primary);
+    padding: 10px;
+    font-family: var(--font);
+    font-size: 14px;
+    resize: vertical;
+    margin-bottom: 8px;
+}
+
+/* ── Screenshot ──────────────────────────────────────────────────── */
+
+.screenshot-container {
+    overflow: auto;
+    max-height: 600px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+.screenshot {
+    width: 100%;
+    display: block;
+}
+
+/* ── Action bar ──────────────────────────────────────────────────── */
+
+.action-bar {
+    display: flex;
+    gap: 12px;
+    padding: 20px 0;
+    border-top: 1px solid var(--border);
+    margin-top: 24px;
+}
+
+/* ── Empty state ─────────────────────────────────────────────────── */
+
+.empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state code {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 16px;
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--accent);
+}
+
+.empty-note {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+/* ── Footer ──────────────────────────────────────────────────────── */
+
+.footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 40px;
+}
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+
+@media (max-width: 768px) {
+    .detail-meta {
+        grid-template-columns: 1fr;
+    }
+
+    .container {
+        padding: 16px;
+    }
+
+    .filter-bar {
+        gap: 6px;
+    }
+
+    .filter-btn {
+        font-size: 12px;
+        padding: 4px 10px;
+    }
+}

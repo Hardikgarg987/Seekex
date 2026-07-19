@@ -1,0 +1,21 @@
+Metadata-Version: 2.4
+Name: seekex
+Version: 0.2.0
+Summary: Job application pipeline — link collection + intelligent form filling
+Requires-Python: >=3.11
+Requires-Dist: telethon>=1.36.0
+Requires-Dist: openpyxl>=3.1.2
+Requires-Dist: pandas>=2.2.0
+Requires-Dist: PyYAML>=6.0.1
+Requires-Dist: APScheduler>=3.10.4
+Requires-Dist: python-dotenv>=1.0.1
+Requires-Dist: playwright>=1.45.0
+Requires-Dist: fastapi>=0.111.0
+Requires-Dist: uvicorn>=0.30.0
+Requires-Dist: google-api-python-client>=2.130.0
+Requires-Dist: google-auth-oauthlib>=1.2.0
+Requires-Dist: rapidfuzz>=3.9.0
+Requires-Dist: jinja2>=3.1.4
+Provides-Extra: dev
+Requires-Dist: pytest>=8.0.0; extra == "dev"
+Requires-Dist: pytest-asyncio>=0.23.0; extra == "dev"

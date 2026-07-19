@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Seekex Review Queue{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h1>Review Queue</h1>
+    <p class="subtitle">{{ total }} total application(s)</p>
+</div>
+
+<!-- Status filter buttons -->
+<div class="filter-bar">
+    <a href="/" class="filter-btn {% if not status_filter %}active{% endif %}">
+        All <span class="badge">{{ total }}</span>
+    </a>
+    {% for s in ['needs_review', 'approved', 'filling', 'filled', 'submitted', 'failed', 'skipped', 'queued'] %}
+    {% if s in status_counts %}
+    <a href="/?status={{ s }}" class="filter-btn {{ s }} {% if status_filter == s %}active{% endif %}">
+        {{ s | replace('_', ' ') | title }}
+        <span class="badge">{{ status_counts.get(s, 0) }}</span>
+    </a>
+    {% endif %}
+    {% endfor %}
+</div>
+
+<!-- Applications table -->
+{% if applications %}
+<div class="table-wrapper">
+    <table>
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Job Title</th>
+                <th>Employer</th>
+                <th>ATS</th>
+                <th>Status</th>
+                <th>Fields</th>
+                <th>Unmapped</th>
+                <th>Filled At</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr class="row-{{ app.status }}">
+                <td>{{ app.id }}</td>
+                <td>
+                    <a href="/app/{{ app.id }}" class="job-link">
+                        {{ app.job_title or 'Untitled' }}
+                    </a>
+                </td>
+                <td>{{ app.employer_name or '—' }}</td>
+                <td><span class="tag tag-{{ app.ats_type or 'unknown' }}">{{ app.ats_type or 'unknown' }}</span></td>
+                <td><span class="status status-{{ app.status }}">{{ app.status | replace('_', ' ') }}</span></td>
+                <td class="num">{{ app.filled_count }}</td>
+                <td class="num {% if app.unmapped_count > 0 %}warn{% endif %}">{{ app.unmapped_count }}</td>
+                <td class="date">{{ app.filled_at or '—' }}</td>
+                <td class="actions">
+                    {% if app.status == 'needs_review' %}
+                    <form action="/app/{{ app.id }}/approve" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-approve">✓ Approve</button>
+                    </form>
+                    <form action="/app/{{ app.id }}/skip" method="post" style="display:inline">
+                        <button type="submit" class="btn btn-skip">✗ Skip</button>
+                    </form>
+                    {% elif app.status == 'approved' %}
+                    <span class="status-label">Awaiting submit</span>
+                    {% else %}
+                    <span class="status-label">{{ app.status }}</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty-state">
+    <p>No applications found{% if status_filter %} with status "{{ status_filter }}"{% endif %}.</p>
+    <p>Run the orchestrator to start filling forms:</p>
+    <code>python -m worker.orchestrator</code>
+</div>
+{% endif %}
+{% endblock %}

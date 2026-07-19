@@ -12,8 +12,8 @@ Usage:
 """
 import argparse
 import asyncio
+import logging
 import os
-import sys
 from pathlib import Path
 
 import yaml
@@ -21,11 +21,11 @@ from dotenv import load_dotenv
 from telethon import TelegramClient, events
 from telethon.tl.custom.message import Message
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-
 from db.init_db import get_connection, init_db
 from ingestion.url_extractor import extract_and_classify
 from ingestion.dedup import insert_job_link, get_cursor, update_cursor
+
+logger = logging.getLogger(__name__)
 
 load_dotenv()
 
@@ -110,9 +110,9 @@ async def listen_live(client: TelegramClient, channels: list[dict]) -> None:
         rows = message_to_rows(event.message, source_name)
         inserted_count = sum(insert_job_link(conn, row) for row in rows)
         if inserted_count:
-            print(f"[live] +{inserted_count} new link(s) from {source_name}")
+            logger.info("[live] +%d new link(s) from %s", inserted_count, source_name)
 
-    print("Listening for new messages... (Ctrl+C to stop)")
+    logger.info("Listening for new messages... (Ctrl+C to stop)")
     await client.run_until_disconnected()
 
 
@@ -139,8 +139,9 @@ async def main():
         await listen_live(client, channels)
     else:
         count = await ingest_batch(client, channels)
-        print(f"Ingested {count} new job link(s) across {len(channels)} channel(s).")
+        logger.info("Ingested %d new job link(s) across %d channel(s).", count, len(channels))
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     asyncio.run(main())
