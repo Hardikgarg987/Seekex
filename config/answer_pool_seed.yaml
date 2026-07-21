@@ -16,33 +16,33 @@
 personal:
   - question: "First Name"
     aliases: ["Given Name", "first name", "Your First Name"]
-    answer: "temp"  # ← fill in
+    answer: "Hardik"  # ← fill in
 
   - question: "Last Name"
     aliases: ["Family Name", "Surname", "last name", "Your Last Name"]
-    answer: "temp"
+    answer: "Garg"
 
   - question: "Full Name"
     aliases: ["Name", "Your Name", "Candidate Name"]
-    answer: "temp"
+    answer: "Hardik Garg"
 
   - question: "Email"
     aliases: ["Email Address", "email id", "e-mail", "Your Email", "Email ID"]
-    answer: "temp"
+    answer: "hardikgarg.dev@gmail.com"
 
   - question: "Phone"
     aliases: ["Phone Number", "Mobile", "Contact Number", "mobile number",
               "Mobile Number", "Phone No", "Contact No"]
-    answer: "temp"
+    answer: "8708348136"
 
   - question: "City"
     aliases: ["Current City", "Location", "current location", "Your City",
               "Current Location", "Place"]
-    answer: "temp"
+    answer: "Pune"
 
   - question: "State"
     aliases: ["Current State", "State/Province"]
-    answer: "temp"
+    answer: "Maharashtra"
 
   - question: "Country"
     aliases: ["Current Country"]
@@ -50,21 +50,21 @@ personal:
 
   - question: "Pincode"
     aliases: ["Zip Code", "ZIP", "Postal Code", "Pin Code"]
-    answer: "temp"
+    answer: "411045"
 
   - question: "Address"
     aliases: ["Street Address", "Current Address", "Residential Address",
               "Address Line 1"]
-    answer: "temp"
+    answer: "7 avenues, patil nagar"
 
   - question: "Date of Birth"
     aliases: ["DOB", "Birth Date"]
-    answer: "temp"
+    answer: "29-08-2005"
     answer_type: "date"
 
   - question: "Gender"
     aliases: ["Select Gender"]
-    answer: "Prefer not to say"
+    answer: "Male"
     answer_type: "select"
 
   - question: "LinkedIn Profile"

@@ -13,11 +13,15 @@ URL_PATTERN = re.compile(
 )
 
 # Ordered checks: first match wins. Match against the hostname.
+# These 5 domains are the ONLY ones we care about — everything else is
+# dropped at ingestion time.  The whitelist IS the ATS classification:
+# if classify_ats() returns "unknown", the URL isn't whitelisted.
 ATS_DOMAIN_RULES = [
-    ("workday", lambda host: "myworkdayjobs.com" in host or "workday.com" in host),
-    ("oracle", lambda host: "oraclecloud.com" in host or "taleo.net" in host),
+    ("ashby",      lambda host: "ashbyhq.com" in host),
+    ("workday",    lambda host: "myworkdayjobs.com" in host or "workday.com" in host),
     ("greenhouse", lambda host: "greenhouse.io" in host),
-    ("google_form", lambda host: host == "docs.google.com"),
+    ("lever",      lambda host: "lever.co" in host),
+    ("oracle",     lambda host: "oraclecloud.com" in host or "taleo.net" in host),
 ]
 
 # Tracking params we strip when normalizing a URL for dedup purposes.
@@ -64,8 +68,8 @@ def get_domain(url: str) -> str:
 
 def classify_ats(url: str) -> str:
     """Best-effort ATS classification based on the URL alone.
-    Phase 2 will refine unresolved / 'unknown' cases via DOM inspection
-    once the page is actually loaded."""
+    Returns 'unknown' for URLs outside the 5 whitelisted domains —
+    those are dropped at ingestion time."""
     host = get_domain(url)
     for ats_name, matcher in ATS_DOMAIN_RULES:
         if matcher(host):
@@ -73,31 +77,49 @@ def classify_ats(url: str) -> str:
     return "unknown"
 
 
+def is_whitelisted(url: str) -> bool:
+    """True if the URL belongs to one of the 5 target ATS domains."""
+    return classify_ats(url) != "unknown"
+
+
 def extract_and_classify(text: str) -> list[dict]:
-    """Convenience wrapper: returns a list of dicts, one per URL found,
-    ready to be inserted as job_links rows (minus source metadata, which
-    the caller attaches)."""
+    """Convenience wrapper: returns a list of dicts, one per whitelisted
+    URL found, ready to be inserted as job_links rows (minus source
+    metadata, which the caller attaches).
+
+    URLs that don't belong to the 5 target domains are silently dropped.
+    """
     results = []
     for raw_url in extract_urls(text):
         normalized = normalize_url(raw_url)
+        ats = classify_ats(normalized)
+        if ats == "unknown":
+            continue  # not a whitelisted domain — skip
         results.append({
             "extracted_url": raw_url,
             "normalized_url": normalized,
             "domain": get_domain(normalized),
-            "detected_ats": classify_ats(normalized),
+            "detected_ats": ats,
         })
     return results
 
 
 if __name__ == "__main__":
     samples = [
+        "Ashby role: https://jobs.ashbyhq.com/somecompany/12345",
         "New opening! Apply here: https://mycompany.myworkdayjobs.com/en-US/careers/job/12345?utm_source=telegram",
         "Greenhouse role -> https://boards.greenhouse.io/somecompany/jobs/6789012",
-        "Google form for internship: https://docs.google.com/forms/d/e/1FAIpQLSf.../viewform",
+        "Lever opening: https://jobs.lever.co/coolstartup/abcdef-1234",
         "Oracle careers page: https://company.oraclecloud.com/hcmUI/CandidateExperience/en/sites/CX_1/job/999",
-        "Random link with no job: https://example.com/blog/post-1",
+        "Google form (should be DROPPED): https://docs.google.com/forms/d/e/1FAIpQLSf.../viewform",
+        "Random link (should be DROPPED): https://example.com/blog/post-1",
     ]
     for s in samples:
         print(s)
-        for r in extract_and_classify(s):
-            print("  ->", r)
+        results = extract_and_classify(s)
+        if results:
+            for r in results:
+                print("  ->", r)
+        else:
+            print("  -> (dropped — not whitelisted)")
+

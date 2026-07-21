@@ -15,6 +15,14 @@ logger = logging.getLogger(__name__)
 # Each ATS type maps to a list of CSS selectors that are strong signals.
 # If ANY selector in the list matches, we consider it a confirmed detection.
 ATS_FINGERPRINTS: dict[str, list[str]] = {
+    "ashby": [
+        '.ashby-application-form-container',
+        '.ashby-application-form-field-entry',
+        'script[src*="ashbyhq"]',
+        'iframe[src*="ashbyhq"]',
+        'meta[content*="ashby"]',
+        'link[href*="ashbyhq.com"]',
+    ],
     "workday": [
         '[data-automation-id]',                          # Workday's custom attribute
         '[data-automation-id="workdayMainContent"]',
@@ -30,6 +38,15 @@ ATS_FINGERPRINTS: dict[str, list[str]] = {
         'form[action*="greenhouse.io"]',
         'link[href*="greenhouse.io"]',
     ],
+    "lever": [
+        '.posting-page',
+        '.posting-headline',
+        'div[class*="lever"]',
+        'form[action*="lever.co"]',
+        'link[href*="lever.co"]',
+        'meta[property="og:url"][content*="lever.co"]',
+        '.application-form[action*="lever"]',
+    ],
     "oracle": [
         '[id*="taleo"]',
         'iframe[src*="oraclecloud"]',
@@ -38,20 +55,15 @@ ATS_FINGERPRINTS: dict[str, list[str]] = {
         'script[src*="oraclecloud"]',
         'form[action*="oraclecloud.com"]',
     ],
-    "google_form": [
-        'form[action*="docs.google.com/forms"]',
-        'div.freebirdFormviewerViewFormCard',
-        'meta[property="og:url"][content*="docs.google.com/forms"]',
-        'div[data-params]',  # Google Forms question containers
-    ],
 }
 
 # Additional URL-based fallback patterns (supplements Phase 1 classifier)
 URL_PATTERNS: dict[str, list[str]] = {
+    "ashby": ["ashbyhq.com"],
     "workday": ["myworkdayjobs.com", "workday.com"],
     "greenhouse": ["greenhouse.io", "boards.greenhouse.io"],
+    "lever": ["lever.co", "jobs.lever.co"],
     "oracle": ["oraclecloud.com", "taleo.net", "taleo.com"],
-    "google_form": ["docs.google.com/forms"],
 }
 
 
@@ -90,12 +102,10 @@ async def detect_ats(page: Page, url: str) -> str:
     # Phase 3: Page title / body text heuristics
     try:
         title = (await page.title()).lower()
-        if "workday" in title:
-            logger.info("Detected ATS 'workday' via page title")
-            return "workday"
-        if "greenhouse" in title:
-            logger.info("Detected ATS 'greenhouse' via page title")
-            return "greenhouse"
+        for ats_type in ("ashby", "workday", "greenhouse", "lever", "oracle"):
+            if ats_type in title:
+                logger.info("Detected ATS '%s' via page title", ats_type)
+                return ats_type
     except Exception:
         pass
 

@@ -22,11 +22,13 @@ from playwright.async_api import async_playwright
 from ats.detector import detect_ats
 from db.init_db import get_connection, init_db
 from fillers.answer_pool import AnswerPool
-from fillers.base import FillResult
-from fillers.google_form import GoogleFormFiller
+from fillers.ashby import AshbyFiller
+from fillers.base import BaseFiller, FillResult
 from fillers.greenhouse import GreenhouseFiller
-from fillers.workday import WorkdayFiller
+from fillers.lever import LeverFiller
 from fillers.oracle import OracleFiller
+from fillers.workday import WorkdayFiller
+from ingestion.job_title_filter import is_relevant as is_title_relevant
 
 load_dotenv()
 logger = logging.getLogger(__name__)
@@ -56,12 +58,13 @@ class Orchestrator:
         except Exception as e:
             logger.warning("Gmail OTP fetcher not available: %s", e)
 
-        # Initialize fillers for all 4 ATS types
+        # Initialize fillers for all 5 ATS types
         self.fillers = {
-            "google_form": GoogleFormFiller(answer_pool, db_conn),
+            "ashby": AshbyFiller(answer_pool, db_conn),
             "greenhouse": GreenhouseFiller(answer_pool, db_conn),
-            "workday": WorkdayFiller(answer_pool, db_conn, otp_fetcher),
+            "lever": LeverFiller(answer_pool, db_conn),
             "oracle": OracleFiller(answer_pool, db_conn),
+            "workday": WorkdayFiller(answer_pool, db_conn, otp_fetcher),
         }
 
     def get_pending_links(self, limit: int | None = None) -> list[dict]:
@@ -71,7 +74,7 @@ class Orchestrator:
                    source_name
             FROM job_links
             WHERE status = 'new'
-            ORDER BY inserted_at ASC
+            ORDER BY inserted_at DESC
         """
         if limit:
             sql += f" LIMIT {limit}"
@@ -160,7 +163,15 @@ class Orchestrator:
     async def _process_single(
         self, browser, link: dict, app_id: int
     ) -> FillResult | None:
-        """Process a single job link: detect ATS, fill form, screenshot."""
+        """Process a single job link: detect ATS, fill form, screenshot.
+
+        Flow:
+          1. Navigate to the page
+          2. Detect ATS type (DOM + URL fallback)
+          3. Scrape job title → run title filter
+          4. If title passes → fill form → screenshot → needs_review
+          5. If title fails → mark skipped with filter_reason
+        """
         context = await browser.new_context(
             viewport={"width": 1280, "height": 900},
             user_agent=(
@@ -191,6 +202,39 @@ class Orchestrator:
                                    f"No filler for ATS type: {ats_type}")
                 return None
 
+            # ── Job title filter ──────────────────────────────────────
+            # Scrape the title from the loaded page before we start filling.
+            filler = self.fillers[ats_type]
+            job_title = await filler.extract_job_title(page)
+
+            # Store the scraped title in job_links regardless of filter outcome
+            if job_title:
+                self.db.execute(
+                    "UPDATE job_links SET job_title = ? WHERE id = ?",
+                    (job_title, link["id"]),
+                )
+                self.db.commit()
+
+            # Run the title filter
+            filter_result = is_title_relevant(job_title)
+            if not filter_result.passes:
+                logger.info(
+                    "Title filter SKIPPED link %d: %s",
+                    link["id"], filter_result.reason,
+                )
+                self._mark_skipped(
+                    app_id, link["id"],
+                    filter_result.reason,
+                    filter_reason=filter_result.reason,
+                )
+                return None
+
+            logger.info(
+                "Title filter PASSED link %d: %s",
+                link["id"], filter_result.reason,
+            )
+            # ── End title filter ──────────────────────────────────────
+
             # Update application with confirmed ATS type
             self.db.execute(
                 "UPDATE applications SET ats_type = ?, status = 'filling' WHERE id = ?",
@@ -198,10 +242,8 @@ class Orchestrator:
             )
             self.db.commit()
 
-            # Get the filler and fill the form
-            filler = self.fillers[ats_type]
+            # Fill the form
             logger.info("Using %s filler for app %d", ats_type, app_id)
-
             result = await filler.fill(page, url, app_id)
 
             # Take screenshot for review
@@ -214,7 +256,7 @@ class Orchestrator:
                 filled_fields=result.filled_fields,
                 unmapped_fields=result.unmapped_fields,
                 screenshot_path=screenshot,
-                job_title=result.job_title,
+                job_title=result.job_title or job_title,
                 employer_name=result.employer_name,
             )
 
@@ -246,16 +288,23 @@ class Orchestrator:
         )
         self.db.commit()
 
-    def _mark_skipped(self, app_id: int, link_id: int, reason: str) -> None:
+    def _mark_skipped(self, app_id: int, link_id: int, reason: str,
+                      filter_reason: str | None = None) -> None:
         """Mark an application as skipped."""
         self.db.execute(
             "UPDATE applications SET status = 'skipped', error_log = ? WHERE id = ?",
             (reason, app_id),
         )
-        self.db.execute(
-            "UPDATE job_links SET status = 'skipped' WHERE id = ?",
-            (link_id,),
-        )
+        if filter_reason:
+            self.db.execute(
+                "UPDATE job_links SET status = 'skipped', filter_reason = ? WHERE id = ?",
+                (filter_reason, link_id),
+            )
+        else:
+            self.db.execute(
+                "UPDATE job_links SET status = 'skipped' WHERE id = ?",
+                (link_id,),
+            )
         self.db.commit()
 
 

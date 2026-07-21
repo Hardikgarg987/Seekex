@@ -1,5 +1,5 @@
--- Phase 1 schema: link collection only.
--- Phase 2 will add tables for answer_pool, accounts, otp_queue, applications.
+-- Schema: link collection + form filling.
+-- Supports 5 ATS platforms: ashby, workday, greenhouse, lever, oracle.
 
 CREATE TABLE IF NOT EXISTS job_links (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -11,7 +11,9 @@ CREATE TABLE IF NOT EXISTS job_links (
     extracted_url   TEXT NOT NULL,
     normalized_url  TEXT NOT NULL UNIQUE,
     domain          TEXT,
-    detected_ats    TEXT DEFAULT 'unknown',       -- workday|oracle|greenhouse|google_form|unknown
+    detected_ats    TEXT DEFAULT 'unknown',       -- ashby|workday|greenhouse|lever|oracle|unknown
+    job_title       TEXT,                         -- scraped from the job page at orchestrator time
+    filter_reason   TEXT,                         -- why the link was skipped (title filter)
     status          TEXT DEFAULT 'new',           -- new|queued|filled|needs_review|submitted|failed|skipped
     inserted_at     TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
@@ -50,7 +52,7 @@ CREATE TABLE IF NOT EXISTS answer_pool (
 CREATE TABLE IF NOT EXISTS accounts (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     employer_domain TEXT NOT NULL UNIQUE,    -- e.g. "acme.myworkdayjobs.com"
-    ats_type        TEXT NOT NULL,           -- 'workday'|'oracle'|'greenhouse'|'google_form'
+    ats_type        TEXT NOT NULL,           -- 'ashby'|'workday'|'greenhouse'|'lever'|'oracle'
     email_used      TEXT NOT NULL,
     password        TEXT NOT NULL,           -- generated random password
     created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP

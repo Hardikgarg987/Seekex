@@ -23,16 +23,76 @@ logger = logging.getLogger(__name__)
 class OracleFiller(BaseFiller):
     """Fills Oracle Taleo/Fusion job application forms."""
 
+    async def extract_job_title(self, page: Page) -> str | None:
+        """Override to handle Oracle's client-side rendering quirks."""
+        # Give Oracle a moment to render the real title instead of skeletons
+        await self.human_delay(2.0, 4.0)
+        
+        target = await self._get_form_context(page)
+        selectors = [
+            'h1.job-title',
+            'h1[class*="jobTitle"]',
+            '[data-automation-id="jobPostingHeader"]',
+            'h1'
+        ]
+        
+        for sel in selectors:
+            try:
+                elements = await target.query_selector_all(sel)
+                for el in elements:
+                    text = (await el.inner_text()).strip()
+                    # Oracle sometimes has h1s like "Are You Still With Us?" or "."
+                    if text and len(text) > 3 and text not in (
+                        "Are You Still With Us?", "Work Summary"
+                    ):
+                        return text
+            except Exception:
+                continue
+                
+        # Fallback to page title if it looks like a job title
+        try:
+            page_title = await page.title()
+            if page_title and len(page_title) > 3:
+                return page_title.split(" - ")[0].strip()
+        except Exception:
+            pass
+            
+        return None
+
+    async def _dismiss_cookie_banner(self, page: Page):
+        """Dismiss Oracle's cookie consent modal which intercepts clicks."""
+        try:
+            # Oracle often uses a consent modal with these classes
+            btn = await page.query_selector('.cookie-consent-modal button:has-text("Accept"), .cookie-consent-modal button:has-text("Agree"), [class*="cookie"] button:has-text("Accept")')
+            if btn:
+                logger.info("Dismissing Oracle cookie consent modal")
+                await btn.click(force=True)
+                await self.human_delay(0.5, 1.0)
+        except Exception as e:
+            logger.debug("No cookie banner found or failed to dismiss: %s", e)
+
     async def fill(self, page: Page, job_url: str, app_id: int) -> FillResult:
         """Fill an Oracle application form."""
         filled_fields: dict[str, str] = {}
         unmapped_fields: list[str] = []
 
+        # Wait longer on initial load for Oracle forms
+        await self.human_delay(2.0, 4.0)
+
+        # Clear any cookie banners that block the screen
+        await self._dismiss_cookie_banner(page)
+
         # Extract job info
         job_title = await self.extract_job_title(page)
         employer_name = await self.extract_employer_name(page)
 
-        await self.human_delay(2.0, 4.0)
+        # Check if we are on a job description page with an "Apply" button
+        apply_btn = await page.query_selector('button:has-text("Apply"), a:has-text("Apply")')
+        if apply_btn:
+            logger.info("Found 'Apply' button — clicking to enter application flow")
+            await apply_btn.click(force=True) # Force click in case a banner is still in the way
+            await page.wait_for_load_state("networkidle")
+            await self.human_delay(2.0, 3.0)
 
         # Detect if form is in an iframe
         target = await self._get_form_context(page)
@@ -198,6 +258,16 @@ class OracleFiller(BaseFiller):
                 if not input_el:
                     continue
 
+                # Ignore honeypots (hidden anti-bot fields)
+                is_honeypot = await input_el.evaluate(
+                    "el => el.getAttribute('aria-hidden') === 'true' || "
+                    "(el.name && el.name.toLowerCase().includes('honey')) || "
+                    "(el.id && el.id.toLowerCase().includes('honey'))"
+                )
+                if is_honeypot:
+                    logger.debug("Skipping honeypot field: %s", label_text)
+                    continue
+
                 # Check if field already has a value
                 current_val = await input_el.input_value() if hasattr(input_el, 'input_value') else ""
                 if current_val and len(current_val.strip()) > 0:
@@ -247,10 +317,16 @@ class OracleFiller(BaseFiller):
                             unmapped.append(f"{label_text} (file required)")
                     elif input_type in ("radio", "checkbox"):
                         # Radio/checkbox need different handling
-                        await input_el.click()
+                        await input_el.click(force=True)
                         filled[label_text] = match.answer_text or "checked"
                     else:
-                        await input_el.fill(match.answer_text or "")
+                        await input_el.click(force=True)
+                        await input_el.fill("")
+                        if hasattr(input_el, 'press_sequentially'):
+                            await input_el.press_sequentially(match.answer_text or "", delay=50)
+                        else:
+                            await input_el.type(match.answer_text or "", delay=50)
+                        await input_el.press("Tab")
                         filled[label_text] = match.answer_text or ""
 
                 await self.human_delay(0.3, 0.8)
@@ -334,7 +410,7 @@ class OracleFiller(BaseFiller):
         for sel in selectors:
             btn = await target.query_selector(sel)
             if btn:
-                await btn.click()
+                await btn.click(force=True)
                 await self.human_delay(1.0, 2.0)
                 return True
         return False

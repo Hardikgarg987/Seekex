@@ -24,7 +24,7 @@ EXCEL_OUTPUT_PATH = os.getenv("EXCEL_OUTPUT_PATH", "export/job_links.xlsx")
 
 HEADERS = [
     "Source", "Group", "Posted At", "Job URL", "Domain",
-    "Detected ATS", "Status", "Raw Message",
+    "Detected ATS", "Job Title", "Status", "Filter Reason", "Raw Message",
 ]
 
 HEADER_FONT = Font(name="Arial", bold=True, color="FFFFFF")
@@ -36,7 +36,7 @@ def fetch_rows(conn) -> list[dict]:
     cursor = conn.execute(
         """
         SELECT source, source_name, posted_at, normalized_url, domain,
-               detected_ats, status, raw_message
+               detected_ats, job_title, status, filter_reason, raw_message
         FROM job_links
         ORDER BY inserted_at DESC
         """
@@ -68,7 +68,9 @@ def export_to_excel(db_path: str = DB_PATH, output_path: str = EXCEL_OUTPUT_PATH
             row["normalized_url"],
             row["domain"],
             row["detected_ats"],
+            row.get("job_title") or "",
             row["status"],
+            row.get("filter_reason") or "",
             (row["raw_message"] or "")[:500],
         ])
 
@@ -76,7 +78,7 @@ def export_to_excel(db_path: str = DB_PATH, output_path: str = EXCEL_OUTPUT_PATH
         for c in range(1, len(HEADERS) + 1):
             sheet.cell(row=r, column=c).font = BODY_FONT
 
-    widths = [14, 22, 18, 55, 26, 14, 12, 60]
+    widths = [14, 22, 18, 55, 26, 14, 30, 12, 30, 60]
     for i, w in enumerate(widths, start=1):
         sheet.column_dimensions[get_column_letter(i)].width = w
 

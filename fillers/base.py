@@ -253,7 +253,7 @@ class BaseFiller(ABC):
                 el = await page.query_selector(sel)
                 if el:
                     text = (await el.inner_text()).strip()
-                    if text and len(text) < 200:
+                    if text and 2 < len(text) < 200:
                         return text
             except Exception:
                 continue
