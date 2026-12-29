@@ -308,88 +308,31 @@ class Orchestrator:
         self.db.commit()
 
 
-async def submit_approved(db_conn: sqlite3.Connection, answer_pool: AnswerPool):
-    """Submit applications that have been approved in the review queue.
-
-    This is run as a separate step after you've reviewed and approved
-    applications in the FastAPI review queue.
-    """
-    approved = db_conn.execute(
-        "SELECT a.id, a.job_link_id, a.ats_type, jl.extracted_url "
-        "FROM applications a JOIN job_links jl ON a.job_link_id = jl.id "
-        "WHERE a.status = 'approved'"
-    ).fetchall()
-
-    if not approved:
-        logger.info("No approved applications to submit")
-        return
-
-    logger.info("Found %d approved application(s) to submit", len(approved))
-
-    async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=False)
-
-        for app in approved:
-            app = dict(app)
-            context = await browser.new_context()
-            page = await context.new_page()
-
-            try:
-                await page.goto(app["extracted_url"], wait_until="domcontentloaded")
-                # NOTE: For actual submission, the filler would need to:
-                # 1. Re-login if needed (Workday)
-                # 2. Navigate to the filled form
-                # 3. Click the submit button
-                # This is ATS-specific and will be implemented per-filler.
-                logger.info("Submitting app %d (placeholder — needs per-ATS submit logic)",
-                           app["id"])
-
-                # For now, mark as submitted
-                db_conn.execute(
-                    "UPDATE applications SET status = 'submitted', "
-                    "submitted_at = CURRENT_TIMESTAMP WHERE id = ?",
-                    (app["id"],),
-                )
-                db_conn.execute(
-                    "UPDATE job_links SET status = 'submitted' WHERE id = ?",
-                    (app["job_link_id"],),
-                )
-                db_conn.commit()
-
-            except Exception as e:
-                logger.error("Failed to submit app %d: %s", app["id"], e)
-                db_conn.execute(
-                    "UPDATE applications SET status = 'failed', error_log = ? WHERE id = ?",
-                    (str(e)[:2000], app["id"]),
-                )
-                db_conn.commit()
-            finally:
-                await context.close()
-                await asyncio.sleep(random.uniform(5, 15))
-
-        await browser.close()
-
-
-async def main():
+def parse_args():
     parser = argparse.ArgumentParser(description="Seekex form-filling orchestrator")
     parser.add_argument("--limit", type=int, default=None,
                         help="Max number of links to process")
     parser.add_argument("--submit", action="store_true",
-                        help="Submit approved applications instead of filling new ones")
+                        help="Disabled. Submit applications manually on the employer website.")
     args = parser.parse_args()
+    if args.submit:
+        parser.error("Automatic submission is disabled. Submit manually on the employer site. No records changed.")
 
+    return args
+
+
+async def main():
+    args = parse_args()
     init_db(DB_PATH)
     conn = get_connection(DB_PATH)
     answer_pool = AnswerPool(conn)
 
-    if args.submit:
-        await submit_approved(conn, answer_pool)
-    else:
+    try:
         orchestrator = Orchestrator(conn, answer_pool)
         summary = await orchestrator.run_cycle(limit=args.limit)
         logger.info("Summary: %s", json.dumps(summary))
-
-    conn.close()
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

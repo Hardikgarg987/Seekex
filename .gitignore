@@ -30,3 +30,8 @@ screenshots/
 # OS specific files
 .DS_Store
 Thumbs.db
+
+config/answer_pool_seed.yaml
+*.egg-info/
+*.session
+*.session-journal

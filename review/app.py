@@ -8,7 +8,7 @@ Usage:
 Endpoints:
     GET  /              Dashboard — list all applications with status filters
     GET  /app/{id}      View one application: filled fields, screenshot
-    POST /app/{id}/approve   Mark as approved → agent submits on next cycle
+    POST /app/{id}/approve   Approve for manual submission
     POST /app/{id}/skip      Mark as skipped → agent ignores it
     POST /app/{id}/edit      Update a field value before approving
     GET  /stats         Simple stats
@@ -135,7 +135,7 @@ async def app_detail(request: Request, app_id: int):
 
 @app.post("/app/{app_id}/approve")
 async def approve_app(app_id: int):
-    """Mark application as approved for submission."""
+    """Record approval for manual submission."""
     conn = get_db()
     conn.execute(
         "UPDATE applications SET status = 'approved', reviewed_at = CURRENT_TIMESTAMP WHERE id = ?",

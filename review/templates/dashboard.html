@@ -63,7 +63,7 @@
                         <button type="submit" class="btn btn-skip">✗ Skip</button>
                     </form>
                     {% elif app.status == 'approved' %}
-                    <span class="status-label">Awaiting submit</span>
+                    <span class="status-label">Manual submission required</span>
                     {% else %}
                     <span class="status-label">{{ app.status }}</span>
                     {% endif %}

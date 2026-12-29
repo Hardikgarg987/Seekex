@@ -110,7 +110,7 @@
 {% if app.status == 'needs_review' %}
 <div class="action-bar">
     <form action="/app/{{ app.id }}/approve" method="post" style="display:inline">
-        <button type="submit" class="btn btn-approve btn-lg">✓ Approve & Queue for Submit</button>
+        <button type="submit" class="btn btn-approve btn-lg">✓ Approve for manual submission</button>
     </form>
     <form action="/app/{{ app.id }}/skip" method="post" style="display:inline">
         <button type="submit" class="btn btn-skip btn-lg">✗ Skip</button>
