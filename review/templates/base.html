@@ -19,6 +19,9 @@
     </nav>
 
     <main class="container">
+        {% if request.app.state.demo | default(false) %}
+        <p role="status">Demo workspace · Fictional applications only. Changes disappear when you stop the server. Approval never submits an application.</p>
+        {% endif %}
         {% block content %}{% endblock %}
     </main>
 
