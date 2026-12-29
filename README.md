@@ -1,5 +1,10 @@
 # Seekex
 
+### Explore the review queue without accounts
+
+With Python 3.11+, run `python -m pip install fastapi uvicorn jinja2 python-dotenv python-multipart` then `python -m review.demo`. Open http://127.0.0.1:8010. Edit a fictional answer, approve a draft and try the status filters. Stop with Ctrl+C to discard the temporary database. The demo never starts the worker or uses your account credentials.
+
+
 A local job application assistant for collecting job links, preparing forms and reviewing drafts. The worker includes adapters for Ashby, Greenhouse, Lever, Oracle and Workday. Support depends on the individual site.
 
 **Approval records a review decision only.** Complete and verify each submission directly on the employer website. Earlier versions could mark an application as submitted without sending it. Check those entries against actual confirmations.

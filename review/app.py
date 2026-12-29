@@ -43,7 +43,7 @@ templates = Jinja2Templates(directory=REVIEW_DIR / "templates")
 
 # Mount screenshots directory for serving images
 SCREENSHOTS_DIR = os.getenv("SCREENSHOTS_DIR", "screenshots")
-if Path(SCREENSHOTS_DIR).exists():
+if not os.getenv("SEEKEX_DEMO") and Path(SCREENSHOTS_DIR).is_dir():
     app.mount("/screenshots", StaticFiles(directory=SCREENSHOTS_DIR), name="screenshots")
 
 
@@ -93,7 +93,7 @@ async def dashboard(request: Request, status: str = ""):
 
     conn.close()
 
-    return templates.TemplateResponse("dashboard.html", {
+    return templates.TemplateResponse(request=request, name="dashboard.html", context={
         "request": request,
         "applications": applications,
         "status_filter": status,
@@ -127,7 +127,7 @@ async def app_detail(request: Request, app_id: int):
     if screenshot:
         app_dict["screenshot_url"] = f"/screenshots/{Path(screenshot).name}"
 
-    return templates.TemplateResponse("detail.html", {
+    return templates.TemplateResponse(request=request, name="detail.html", context={
         "request": request,
         "app": app_dict,
     })
