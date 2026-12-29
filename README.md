@@ -1,8 +1,8 @@
-# Seekex — Automated Job Application Pipeline
+# Seekex
 
-Seekex is an end-to-end automation tool that finds job links shared in Telegram or WhatsApp, extracts them, automatically fills out the applications (Workday, Greenhouse, Oracle, Google Forms), and presents them in a clean dashboard for your final review and submission.
+A local job application assistant for collecting job links, preparing forms and reviewing drafts. The worker includes adapters for Ashby, Greenhouse, Lever, Oracle and Workday. Support depends on the individual site.
 
-This is a comprehensive guide to setting up Seekex from scratch on a Windows machine.
+**Approval records a review decision only.** Complete and verify each submission directly on the employer website. Earlier versions could mark an application as submitted without sending it. Check those entries against actual confirmations.
 
 ---
 
@@ -65,7 +65,7 @@ Before starting, ensure you have:
    Open `config/channels.yaml` and add the usernames or IDs of the Telegram channels/groups you want the bot to monitor for job links.
 
 2. **Your Application Answers:**
-   Open `config/answer_pool_seed.yaml`. Replace all the `"temp"` values with your real information (Name, Email, Phone, Education, Work Experience, etc.). The bot uses these answers to fill out the forms.
+   Copy `config/answer_pool_seed.example.yaml` to `config/answer_pool_seed.yaml` and fill in the blank answers locally. Back up any previous personal file outside the checkout before updating. Keep the filled file out of Git.
 
 3. **Your Resume:**
    Place your resume PDF in the `config/` folder and name it exactly `resume.pdf` (`config/resume.pdf`).
@@ -121,11 +121,9 @@ python -m review.app
 - You will see screenshots of the filled forms and any unmapped fields.
 - Review them and click **Approve** (or edit/skip them).
 
-### 4. Final Submission
-To finally submit all the applications you just approved:
-```powershell
-python -m worker.orchestrator --submit
-```
+### 4. Submit manually
+
+Open the original job link and confirm the fields and attachments yourself before submitting. Keep the receipt. The legacy `--submit` option exits with an error and leaves your queue untouched.
 
 ### 🔁 Running Everything Automatically
 If you want to run the ingestion and form filler on a continuous loop/schedule:

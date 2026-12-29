@@ -1,0 +1,230 @@
+# Copy to answer_pool_seed.yaml and fill in your own answers locally.
+personal:
+- question: First Name
+  aliases:
+  - Given Name
+  - first name
+  - Your First Name
+  answer: ''
+- question: Last Name
+  aliases:
+  - Family Name
+  - Surname
+  - last name
+  - Your Last Name
+  answer: ''
+- question: Full Name
+  aliases:
+  - Name
+  - Your Name
+  - Candidate Name
+  answer: ''
+- question: Email
+  aliases:
+  - Email Address
+  - email id
+  - e-mail
+  - Your Email
+  - Email ID
+  answer: ''
+- question: Phone
+  aliases:
+  - Phone Number
+  - Mobile
+  - Contact Number
+  - mobile number
+  - Mobile Number
+  - Phone No
+  - Contact No
+  answer: ''
+- question: City
+  aliases:
+  - Current City
+  - Location
+  - current location
+  - Your City
+  - Current Location
+  - Place
+  answer: ''
+- question: State
+  aliases:
+  - Current State
+  - State/Province
+  answer: ''
+- question: Country
+  aliases:
+  - Current Country
+  answer: ''
+- question: Pincode
+  aliases:
+  - Zip Code
+  - ZIP
+  - Postal Code
+  - Pin Code
+  answer: ''
+- question: Address
+  aliases:
+  - Street Address
+  - Current Address
+  - Residential Address
+  - Address Line 1
+  answer: ''
+- question: Date of Birth
+  aliases:
+  - DOB
+  - Birth Date
+  answer: ''
+  answer_type: date
+- question: Gender
+  aliases:
+  - Select Gender
+  answer: ''
+  answer_type: select
+- question: LinkedIn Profile
+  aliases:
+  - LinkedIn URL
+  - LinkedIn
+  - LinkedIn Link
+  answer: ''
+- question: Portfolio
+  aliases:
+  - Portfolio URL
+  - Website
+  - Personal Website
+  - GitHub
+  answer: ''
+education:
+- question: Highest Degree
+  aliases:
+  - Degree
+  - Qualification
+  - Education Level
+  - Highest Qualification
+  - Highest Education
+  answer: ''
+  answer_type: select
+- question: University
+  aliases:
+  - College
+  - Institution
+  - School Name
+  - College Name
+  - University Name
+  - Institute
+  answer: ''
+- question: Field of Study
+  aliases:
+  - Major
+  - Branch
+  - Specialization
+  - Stream
+  - Course
+  answer: ''
+- question: Graduation Year
+  aliases:
+  - Year of Passing
+  - Year of Graduation
+  - Passing Year
+  - Expected Graduation
+  answer: ''
+- question: CGPA
+  aliases:
+  - GPA
+  - Percentage
+  - Score
+  - Marks
+  - Aggregate
+  answer: ''
+work:
+- question: Total Years of Experience
+  aliases:
+  - Years of Experience
+  - Work Experience
+  - experience
+  - Professional Experience
+  - Total Experience
+  answer: ''
+- question: Current Company
+  aliases:
+  - Present Employer
+  - Current Employer
+  - Current Organisation
+  - Current Organization
+  answer: ''
+- question: Current Designation
+  aliases:
+  - Job Title
+  - Current Role
+  - Current Position
+  - Designation
+  answer: ''
+- question: Notice Period
+  aliases:
+  - Availability
+  - When can you join
+  - Earliest Joining Date
+  - How soon can you join
+  - Joining Date
+  - Available From
+  answer: ''
+- question: Skills
+  aliases:
+  - Key Skills
+  - Technical Skills
+  - Relevant Skills
+  answer: ''
+preferences:
+- question: Expected Salary
+  aliases:
+  - Salary Expectation
+  - Expected CTC
+  - CTC Expected
+  - Expected Annual CTC
+  - Desired Salary
+  answer: ''
+- question: Current Salary
+  aliases:
+  - Current CTC
+  - Present CTC
+  - Current Annual CTC
+  answer: ''
+- question: Willing to Relocate
+  aliases:
+  - Open to Relocation
+  - relocation
+  - Are you willing to relocate
+  answer: ''
+  answer_type: radio
+- question: Work Authorization
+  aliases:
+  - Are you authorized to work in India
+  - Do you require work authorization
+  - Visa Status
+  answer: ''
+- question: Preferred Work Mode
+  aliases:
+  - Work from Home
+  - WFH
+  - Remote/Hybrid/Office
+  - Preferred mode of work
+  answer: ''
+  answer_type: select
+resume:
+- question: Resume
+  aliases:
+  - CV
+  - Upload Resume
+  - Attach Resume
+  - Upload CV
+  - Resume/CV
+  - Upload your resume
+  answer_type: file
+  file_path: config/resume.pdf
+cover_letter:
+- question: Cover Letter
+  aliases:
+  - Cover Letter Text
+  - Why do you want this role
+  - Why should we hire you
+  - Tell us about yourself
+  answer: ''
